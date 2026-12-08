@@ -1,6 +1,5 @@
 const std = @import("std");
 const input = @embedFile("input.txt");
-const InputType = @TypeOf(input);
 const SinglylinkedList = std.SinglyLinkedList;
 const HashMap = std.AutoHashMap(u8, u32);
 
@@ -15,7 +14,6 @@ fn buildLinkedList(list: *SinglylinkedList, nodes: []L) void {
 
     for (colors[0..], 0..) |val, i| {
         nodes[i] = .{ .data = val };
-
     }
 
     list.prepend(&nodes[0].node); //red is the first node
