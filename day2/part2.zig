@@ -33,13 +33,12 @@ fn findDistance(list: *SinglylinkedList, command_input: []const u8) u32 {
     var node_ptr: *SinglylinkedList.Node = list.first.?;
     var distance: u32 = 0;
     for (command_input) |command| {
-        std.debug.print("Command: {c}\n", .{command});
         while (true) {
             node_ptr = node_ptr.next.?;
             distance += 1;
             const node_parent_ptr: *L = @fieldParentPtr("node", node_ptr);
-            std.debug.print("> Node {c} at a distance of {d}\n", 
-            .{node_parent_ptr.data, distance});
+            // std.debug.print("> Node {c} at a distance of {d}\n", 
+            // .{node_parent_ptr.data, distance});
 
             if (node_parent_ptr.data == command) break;
         }
@@ -71,7 +70,6 @@ fn bestNextAvailableColor(map: *HashMap, command: u8) ?u8 {
         const key_idx = std.mem.findScalar(u8, colors[0..], command).?;
         const farthest_idx = ( key_idx + colors.len - i ) % colors.len;
         const farthest_color =  colors[farthest_idx];
-        std.debug.print("furthest: {c}\n", .{farthest_color});
         const items_left = map.get(farthest_color).?;
         if (items_left == 0) continue else return farthest_color;
     }
@@ -104,6 +102,8 @@ pub fn main(init: std.process.Init) !void {
     // make a hashmap with colors as key and their occurance count as value
     var map = HashMap.init(allocator);
     try fillBuckets(&map, colors[0..], input[0..input.len - 1]);
+    
+    // see the distribution in buckets
     var it = map.keyIterator();
     while (it.next()) |key| {
         const val = map.get(key.*).?;
@@ -112,17 +112,16 @@ pub fn main(init: std.process.Init) !void {
     }
 
     
-    std.debug.print("{any}\n\n", .{input});
     const result_commands = try allocator.alloc(u8, input.len - 1);
     try maxDistanceCommand(&map, input[0..input.len - 1], result_commands);
 
-    std.debug.print("{s}", .{result_commands});
+    std.debug.print("\nCommand for max distance:\n{s}\n\n", .{result_commands});
 
     var list: SinglylinkedList = .{};
     var nodes: [colors.len]L = undefined;
     buildLinkedList(&list, &nodes);
     const distance = findDistance(&list, result_commands);
-    std.debug.print("THE DISTANCE IS {d}\n", .{distance});
+    std.debug.print("MAX DISTANCE IS {d}\n", .{distance});
 
 }
 
