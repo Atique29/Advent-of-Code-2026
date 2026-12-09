@@ -3,31 +3,28 @@ const input = @embedFile("input.txt");
 const SinglylinkedList = std.SinglyLinkedList;
 const HashMap = std.AutoHashMap(u8, u32);
 
-const colors: [6]u8 = .{'r', 'o', 'y', 'g', 'b', 'v'};
+const colors: [6]u8 = .{ 'r', 'o', 'y', 'g', 'b', 'v' };
 
 const L = struct {
-    data: u8, 
+    data: u8,
     node: SinglylinkedList.Node = .{},
 };
 
 fn buildLinkedList(list: *SinglylinkedList, nodes: []L) void {
-
     for (colors[0..], 0..) |val, i| {
         nodes[i] = .{ .data = val };
     }
 
     list.prepend(&nodes[0].node); //red is the first node
-    for (nodes[0..nodes.len-1], 0..) |*node, i| {
-        node.node.insertAfter(&nodes[i+1].node);
+    for (nodes[0 .. nodes.len - 1], 0..) |*node, i| {
+        node.node.insertAfter(&nodes[i + 1].node);
     }
 
     // last one links to the first making the list circular
-    nodes[nodes.len-1].node.next = &nodes[0].node; 
-
+    nodes[nodes.len - 1].node.next = &nodes[0].node;
 }
 
 fn findDistance(list: *SinglylinkedList, command_input: []const u8) u32 {
-
     var node_ptr: *SinglylinkedList.Node = list.first.?;
     var distance: u32 = 0;
     for (command_input) |command| {
@@ -35,19 +32,17 @@ fn findDistance(list: *SinglylinkedList, command_input: []const u8) u32 {
             node_ptr = node_ptr.next.?;
             distance += 1;
             const node_parent_ptr: *L = @fieldParentPtr("node", node_ptr);
-            // std.debug.print("> Node {c} at a distance of {d}\n", 
+            // std.debug.print("> Node {c} at a distance of {d}\n",
             // .{node_parent_ptr.data, distance});
 
             if (node_parent_ptr.data == command) break;
         }
-
-
     }
 
     return distance;
 }
 
-fn fillBuckets(map: *HashMap, buckets: []const u8, items: [] const u8) !void {
+fn fillBuckets(map: *HashMap, buckets: []const u8, items: []const u8) !void {
 
     // initialize the buckets with 0 counts of items
     for (buckets) |key| {
@@ -59,15 +54,13 @@ fn fillBuckets(map: *HashMap, buckets: []const u8, items: [] const u8) !void {
         const current_count = map.get(key).?;
         try map.put(key, current_count + 1);
     }
-
 }
 
 fn bestNextAvailableColor(map: *HashMap, command: u8) ?u8 {
-
     for (0..6) |i| {
         const key_idx = std.mem.findScalar(u8, colors[0..], command).?;
-        const farthest_idx = ( key_idx + colors.len - i ) % colors.len;
-        const farthest_color =  colors[farthest_idx];
+        const farthest_idx = (key_idx + colors.len - i) % colors.len;
+        const farthest_color = colors[farthest_idx];
         const items_left = map.get(farthest_color).?;
         if (items_left == 0) continue else return farthest_color;
     }
@@ -77,7 +70,7 @@ fn bestNextAvailableColor(map: *HashMap, command: u8) ?u8 {
 
 fn maxDistanceCommand(map: *HashMap, command_input: []const u8, output_str: []u8) !void {
 
-    // initial prompt to build the output command string 
+    // initial prompt to build the output command string
     // robot starts at red
     var prompt: u8 = 'r';
     var j: u32 = 0;
@@ -90,7 +83,6 @@ fn maxDistanceCommand(map: *HashMap, command_input: []const u8, output_str: []u8
         output_str[j] = prompt;
 
         try map.put(prompt, map.get(prompt).? - 1);
-
     }
 }
 
@@ -99,19 +91,17 @@ pub fn main(init: std.process.Init) !void {
 
     // make a hashmap with colors as key and their occurance count as value
     var map = HashMap.init(allocator);
-    try fillBuckets(&map, colors[0..], input[0..input.len - 1]);
-    
+    try fillBuckets(&map, colors[0..], input[0 .. input.len - 1]);
+
     // see the distribution in buckets
     var it = map.keyIterator();
     while (it.next()) |key| {
         const val = map.get(key.*).?;
-        std.debug.print("{c} : {d}\n", .{key.*, val});
-
+        std.debug.print("{c} : {d}\n", .{ key.*, val });
     }
 
-    
     const result_commands = try allocator.alloc(u8, input.len - 1);
-    try maxDistanceCommand(&map, input[0..input.len - 1], result_commands);
+    try maxDistanceCommand(&map, input[0 .. input.len - 1], result_commands);
 
     std.debug.print("\nCommand for max distance:\n{s}\n\n", .{result_commands});
 
@@ -120,6 +110,4 @@ pub fn main(init: std.process.Init) !void {
     buildLinkedList(&list, &nodes);
     const distance = findDistance(&list, result_commands);
     std.debug.print("MAX DISTANCE IS {d}\n", .{distance});
-
 }
-
